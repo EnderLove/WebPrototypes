@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BVH CONSTRUCTION SIMULATOR</title>
+    <style>
+        body { margin: 0; background: #121212; color: #e0e0e0; font-family: monospace; overflow: hidden; }
+        .panel {
+            position: absolute; top: 10px; background: rgba(30, 30, 30, 0.9);
+            padding: 15px; border-radius: 8px; border: 1px solid #444; width: 320px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 10;
+            max-height: calc(100vh - 70px); overflow-y: auto; box-sizing: border-box;
+        }
+        #ui   { left: 10px; }
+        #tree-panel { right: 10px; }
+        .control-group { margin-bottom: 10px; }
+        label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+        input[type="range"], input[type="number"] { width: 100%; background: #222; color: #00ffcc; border: 1px solid #555; padding: 3px; }
+        button { background: #222; color: #00ffcc; border: 1px solid #555; border-radius: 4px; padding: 5px 8px; font-family: monospace; font-size: 11px; cursor: pointer; }
+        button:hover { border-color: #00ffcc; }
+        .btn-row { display: flex; gap: 6px; margin-bottom: 10px; }
+        .btn-row button { flex: 1; }
+        .output-box { background: #181818; padding: 10px; border-radius: 5px; margin-top: 12px; border: 1px solid #333; font-size: 12px; }
+        .output-box div { margin-bottom: 3px; word-break: break-word; }
+        .highlight { color: #00ffcc; font-weight: bold; }
+        #ev-text { color: #fff; font-weight: normal; }
+        #instructions { position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.7); padding: 8px 12px; border-radius: 5px; font-size: 11px; color: #aaa; pointer-events: none; line-height: 1.5; }
+        #tree-svg { width: 100%; height: auto; max-height: 340px; display: block; }
+        #tree-svg [data-node] { cursor: pointer; }
+        .legend { font-size: 10px; color: #888; margin-top: 8px; }
+    </style>
+
+    <!-- Import map to load Three.js via ES Modules -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"
+        }
+      }
+    </script>
+</head>
+<body>
+    <div id="ui" class="panel">
+        <h3 style="margin-top:0; color:#fff;">BVH CONSTRUCTION SIMULATOR</h3>
+
+        <div class="control-group">
+            <label>Build Step: <span id="step-val">0 / 0</span></label>
+            <input type="range" id="step-input" min="0" max="1" step="1" value="0">
+        </div>
+        <div class="btn-row">
+            <button id="btn-prev">&#9664; Prev</button>
+            <button id="btn-play">&#9654; Play</button>
+            <button id="btn-next">Next &#9654;</button>
+        </div>
+        <div class="control-group">
+            <label>Play Speed (steps/s): <span id="speed-val">1.5</span></label>
+            <input type="range" id="speed-input" min="0.5" max="6" step="0.5" value="1.5">
+        </div>
+
+        <div class="control-group">
+            <label>Selected Sphere Radius (r): <span id="r-val">1.0</span></label>
+            <input type="range" id="r-input" min="0.3" max="3.0" step="0.1" value="1.0">
+        </div>
+        <div class="btn-row">
+            <button id="btn-add">+ Sphere (N)</button>
+            <button id="btn-del">- Sphere (X)</button>
+            <button id="btn-seed">Reseed (B)</button>
+        </div>
+
+        <div class="output-box">
+            <div>Event       : <span id="ev-text" class="highlight">-</span></div>
+            <div>Node        : <span id="node-info" class="highlight">-</span></div>
+            <div>Axis        : <span id="axis-info" class="highlight">-</span></div>
+            <div>objects[]   : <span id="order-info">-</span></div>
+            <div>Node BBox   : <span id="bbox-info" class="highlight">-</span></div>
+            <div>Sel. Sphere : <span id="sph-info" class="highlight">-</span></div>
+            <div>Nodes Built : <span id="built-info" class="highlight">-</span></div>
+            <div>Axis Seed   : <span id="seed-info" class="highlight">-</span></div>
+        </div>
+    </div>
+
+    <div id="tree-panel" class="panel">
+        <h3 style="margin-top:0; color:#fff;">BVH TREE</h3>
+        <svg id="tree-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="legend">filled = bbox built | white ring = current node | click a node to jump to it</div>
+    </div>
+
+    <div id="instructions">
+        Left-click + drag to rotate | Scroll to zoom | Click a sphere to select it | Press T to toggle target | Press W to toggle box fill | Press Q to toggle spheres<br>
+        Left/Right: step back/forward (Shift = jump to prev/next box) | Space: play/pause | Home/End: first/last step<br>
+        N: add sphere | X: delete selected | Tab: next sphere | H/L: x -/+ | K/J: z -/+ | O/U: y -/+ | [ ]: radius | Shift = fine move | B: reseed axes
+    </div>
+
+    <!-- Entry point script marked as a module -->
+    <script type="module" src="main.js"></script>
+</body>
+</html>
