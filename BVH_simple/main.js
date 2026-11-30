@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createSimulatorScene, depthHue } from './sceneManager.js';
-import { AXIS_NAMES } from './bvh.js';
+import { AXIS_NAMES } from './Bvh.js';
 
 const $ = (id) => document.getElementById(id);
 

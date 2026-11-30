@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildBVH, unionBox, AXIS_NAMES } from './bvh.js';
+import { buildBVH, unionBox, AXIS_NAMES } from './Bvh.js';
 
 const AXIS_COLORS = [0xff4444, 0x44ff44, 0x4488ff];   // same as AxesHelper: X red, Y green, Z blue
 const AXIS_DIRS   = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
